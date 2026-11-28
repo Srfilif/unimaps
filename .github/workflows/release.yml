@@ -32,6 +32,7 @@ jobs:
       - name: Run CI for the release pull request
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
         run: |
           pr=$(gh pr list --state open --json number,headRefName \
             --jq '.[] | select(.headRefName | startswith("release-please--")) | "\(.number) \(.headRefName)"' \
