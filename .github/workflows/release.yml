@@ -30,14 +30,25 @@ jobs:
       # Dispatch CI on its branch explicitly; the check runs attach to the
       # release commit and satisfy the branch protection rules.
       - name: Run CI for the release pull request
-        if: steps.release.outputs.prs != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PRS: ${{ steps.release.outputs.prs }}
         run: |
-          branch=$(printf '%s' "$PRS" | jq -r '.[0].headBranchName')
-          if [ -z "$branch" ] || [ "$branch" = "null" ]; then
-            echo "No release branch found in release-please output" >&2
-            exit 1
+          pr=$(gh pr list --state open --json number,headRefName \
+            --jq '.[] | select(.headRefName | startswith("release-please--")) | "\(.number) \(.headRefName)"' \
+            | head -n1)
+          if [ -z "$pr" ]; then
+            echo "No open release pull request"
+            exit 0
+          fi
+          number=${pr%% *}
+          branch=${pr#* }
+          before=$(gh pr view "$number" --json headRefOid --jq .headRefOid)
+          # Keep the release branch current so the strict check rule can pass.
+          if gh api --method PUT "repos/${GITHUB_REPOSITORY}/pulls/${number}/update-branch" >/dev/null; then
+            for _ in $(seq 1 10); do
+              now=$(gh pr view "$number" --json headRefOid --jq .headRefOid)
+              [ "$now" != "$before" ] && break
+              sleep 2
+            done
           fi
           gh workflow run ci.yml --ref "$branch"
