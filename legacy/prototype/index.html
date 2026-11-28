@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa Universitario Interactivo</title>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <style>
+        :root {
+            --primary-color: #004a99;
+            --accent-color: #ffc107;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* Estilo de la Barra de Navegación (Pestañas) */
+        nav {
+            background: var(--primary-color);
+            padding: 10px 20px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+
+        button.active {
+            background: var(--accent-color);
+            color: black;
+            font-weight: bold;
+        }
+
+        /* El Mapa */
+        #map {
+            flex-grow: 1;
+            width: 100%;
+            background: #e0e0e0;
+        }
+
+        /* Estilo de los Popups */
+        .leaflet-popup-content-wrapper {
+            border-radius: 8px;
+        }
+        
+        .popup-link {
+            display: block;
+            margin-top: 5px;
+            color: var(--primary-color);
+            font-weight: bold;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<nav id="tabs">
+    <button onclick="changeSede('central')" id="btn-central" class="active">Sede Central</button>
+    <button onclick="changeSede('norte')" id="btn-norte">Sede Norte</button>
+</nav>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    // 1. Configuración de las Sedes
+    const sedes = {
+        central: {
+            center: [4.638, -74.084], // Ejemplo: UNAL Bogotá
+            zoom: 16,
+            bounds: [[4.633, -74.090], [4.645, -74.075]],
+            layers: [] 
+        },
+        norte: {
+            center: [4.700, -74.060], // Ejemplo: Coordenadas ficticias Norte
+            zoom: 17,
+            bounds: [[4.695, -74.065], [4.705, -74.055]],
+            layers: []
+        }
+    };
+
+    // 2. Inicializar el mapa
+    let map = L.map('map').setView(sedes.central.center, sedes.central.zoom);
+
+    // 3. Diseño del mapa (Capa base de CartoDB - Limpia y profesional)
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
+
+    // 4. Función para limpiar y dibujar elementos
+    let currentLayers = L.layerGroup().addTo(map);
+
+    function drawCentral() {
+        currentLayers.clearLayers();
+        
+        // Ejemplo de Zona (Polígono)
+        const facultadIng = L.polygon([
+            [4.6385, -74.086],
+            [4.6395, -74.086],
+            [4.6395, -74.084],
+            [4.6385, -74.084]
+        ], {color: 'blue', fillColor: '#30f', fillOpacity: 0.2}).addTo(currentLayers);
+        
+        facultadIng.bindPopup("<b>Facultad de Ingeniería</b><br>Edificio 401<br><a class='popup-link' href='#'>Ver Horarios</a>");
+
+        // Ejemplo de Icono/Punto
+        const biblioteca = L.marker([4.6375, -74.083]).addTo(currentLayers);
+        biblioteca.bindPopup("<b>Biblioteca Central</b><br><a class='popup-link' href='https://google.com'>Ir al Catálogo</a>");
+    }
+
+    function drawNorte() {
+        currentLayers.clearLayers();
+        
+        const zonaDeportiva = L.circle([4.700, -74.060], {
+            radius: 50,
+            color: 'green',
+            fillColor: '#2ecc71',
+            fillOpacity: 0.5
+        }).addTo(currentLayers);
+        
+        zonaDeportiva.bindPopup("<b>Canchas de Fútbol</b><br>Reserva tu espacio aquí.");
+    }
+
+    // 5. Lógica de cambio de pestaña
+    function changeSede(sedeKey) {
+        const data = sedes[sedeKey];
+
+        // Cambiar estado visual de botones
+        document.querySelectorAll('button').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(`btn-${sedeKey}`).classList.add('active');
+
+        // Actualizar vista del mapa y límites de rendimiento
+        map.flyTo(data.center, data.zoom);
+        map.setMaxBounds(data.bounds);
+
+        // Dibujar elementos específicos
+        if(sedeKey === 'central') drawCentral();
+        else if(sedeKey === 'norte') drawNorte();
+    }
+
+    // Carga inicial
+    drawCentral();
+    map.setMaxBounds(sedes.central.bounds);
+
+</script>
+
+</body>
+</html>
