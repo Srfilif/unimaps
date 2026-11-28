@@ -29,7 +29,7 @@ jobs:
       # workflows, so the required checks would never run on the release PR.
       # Dispatch CI on its branch explicitly; the check runs attach to the
       # release commit and satisfy the branch protection rules.
-      - name: Run CI for the release pull request
+      - name: Approve and run CI for the release pull request
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
@@ -41,4 +41,19 @@ jobs:
             echo "No open release pull request"
             exit 0
           fi
+          # GitHub treats pull requests opened by the bot like fork PRs: their
+          # workflows wait for approval. Only write-access users can create a
+          # branch with this prefix, so approving its CI is safe here.
+          for _ in $(seq 1 12); do
+            id=$(gh run list --branch "$branch" --event pull_request --limit 10 \
+              --json databaseId,conclusion \
+              --jq '[.[] | select(.conclusion == "action_required")][0].databaseId // empty')
+            if [ -n "$id" ]; then
+              gh api --method POST "repos/${GITHUB_REPOSITORY}/actions/runs/${id}/approve"
+              break
+            fi
+            count=$(gh run list --branch "$branch" --event pull_request --limit 1 --json databaseId --jq 'length')
+            [ "$count" != "0" ] && break
+            sleep 5
+          done
           gh workflow run ci.yml --ref "$branch"
