@@ -34,22 +34,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: |
-          pr=$(gh pr list --state open --json number,headRefName \
-            --jq '.[] | select(.headRefName | startswith("release-please--")) | "\(.number) \(.headRefName)"' \
+          branch=$(gh pr list --state open --json headRefName \
+            --jq '.[] | select(.headRefName | startswith("release-please--")) | .headRefName' \
             | head -n1)
-          if [ -z "$pr" ]; then
+          if [ -z "$branch" ]; then
             echo "No open release pull request"
             exit 0
-          fi
-          number=${pr%% *}
-          branch=${pr#* }
-          before=$(gh pr view "$number" --json headRefOid --jq .headRefOid)
-          # Keep the release branch current so the strict check rule can pass.
-          if gh api --method PUT "repos/${GITHUB_REPOSITORY}/pulls/${number}/update-branch" >/dev/null; then
-            for _ in $(seq 1 10); do
-              now=$(gh pr view "$number" --json headRefOid --jq .headRefOid)
-              [ "$now" != "$before" ] && break
-              sleep 2
-            done
           fi
           gh workflow run ci.yml --ref "$branch"
