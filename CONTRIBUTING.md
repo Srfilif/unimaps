@@ -1,0 +1,74 @@
+# Contributing to UniMaps
+
+## Before you start
+
+- The project is `UNLICENSED` (ADR 0008). Do not redistribute it or publish
+  packages until licensing is resolved.
+- Read [the architecture overview](docs/architecture/overview.md) and
+  [code style](docs/development/code-style.md). Decisions live in
+  [docs/decisions](docs/decisions/README.md); if you change an architectural
+  choice, add an ADR instead of rewriting history.
+- Never commit `.env`, credentials or a campus dataset you are not allowed to
+  publish.
+
+## Setup
+
+```bash
+corepack enable
+pnpm install
+pnpm dev          # http://localhost:5173 (empty map without a dataset)
+```
+
+Node >= 20.19 and pnpm 10.18.0 are pinned in `package.json` / `.nvmrc`.
+
+## The gate
+
+Every change must pass the same checks CI runs:
+
+```bash
+pnpm format:check
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm check:bundle
+```
+
+`pnpm verify` runs them in order. Format first with `pnpm format`; do not
+disable a rule or delete a test to make the gate pass — fix the cause.
+
+## Making a change
+
+1. Create a branch from `main`.
+2. Keep the change focused. A migration-scale commit should be called out
+   explicitly in the PR.
+3. Add or update tests for logic changes. Domain logic belongs in
+   `packages/shared` with tests next to it.
+4. Update the docs that describe what you changed. If you touch the data
+   contract, update `apps/app/public/data/README.md` and
+   `docs/architecture/data-model.md` together.
+5. Run the gate, then open a PR describing the problem, the approach and the
+   verification you actually performed.
+
+## Conventions
+
+- New code is TypeScript. Convert an existing JS/JSX file when you are already
+  changing it (ADR 0004); avoid mechanical mass conversions.
+- Components: `PascalCase.jsx`, default export. Hooks: `useSomething.ts`.
+- Import domain logic from `@unimaps/shared`; do not duplicate geo, category or
+  search logic in the app.
+- Do not add a state library, CSS framework, map provider or backend without an
+  ADR.
+- Commits follow Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`).
+
+## Adding a campus data file
+
+Use the contract in `apps/app/public/data/README.md`. The client validates at
+load: a dataset with an unknown category, an out-of-range coordinate, a
+duplicate id or a geometry pointing at a missing place shows an error panel
+instead of a broken map. CI does not validate a dataset for you yet (roadmap
+item UNI-018).
+
+## Reporting a vulnerability
+
+Do **not** open a public issue. Follow [SECURITY.md](SECURITY.md).
