@@ -1,0 +1,29 @@
+name: unimaps
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/app.Dockerfile
+      target: runner
+    image: unimaps/app:${UNIMAPS_VERSION:-local}
+    container_name: unimaps-app
+    restart: unless-stopped
+    ports:
+      # Bind loopback by default: TLS and routing live in the platform proxy.
+      # Set APP_BIND_IP=0.0.0.0 only when the proxy cannot reach 127.0.0.1.
+      - '${APP_BIND_IP:-127.0.0.1}:${APP_PORT:-8080}:8080'
+    environment:
+      TZ: ${TZ:-UTC}
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:8080/healthz']
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    networks:
+      - unimaps
+
+networks:
+  unimaps:
+    driver: bridge

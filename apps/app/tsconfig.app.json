@@ -1,0 +1,7 @@
+{
+  "extends": "@unimaps/typescript-config/react-app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo"
+  },
+  "include": ["src"]
+}

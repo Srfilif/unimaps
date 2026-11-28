@@ -1,0 +1,18 @@
+{
+  "name": "@unimaps/typescript-config",
+  "version": "1.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Shared TypeScript configurations for the UniMaps monorepo",
+  "files": [
+    "base.json",
+    "react-app.json",
+    "node.json"
+  ],
+  "exports": {
+    "./base.json": "./base.json",
+    "./react-app.json": "./react-app.json",
+    "./node.json": "./node.json",
+    "./package.json": "./package.json"
+  }
+}

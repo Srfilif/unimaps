@@ -1,0 +1,32 @@
+# Development override — Vite dev server with hot reload.
+#
+#   pnpm docker:dev
+#
+# Only source directories are mounted, so the container keeps its own
+# pnpm node_modules tree (bind-mounting the host tree would break symlinks).
+services:
+  app:
+    build:
+      target: dev
+    image: unimaps/app:dev
+    container_name: unimaps-app-dev
+    command: ['pnpm', '--filter', '@unimaps/app', 'dev', '--host', '0.0.0.0', '--port', '5173']
+    ports:
+      - '${APP_DEV_PORT:-5173}:5173'
+    environment:
+      NODE_ENV: development
+      TZ: ${TZ:-UTC}
+      # Required for reliable file watching on Docker Desktop for Windows/macOS.
+      VITE_USE_POLLING: 'true'
+    volumes:
+      - ./apps/app/src:/workspace/apps/app/src
+      - ./apps/app/public:/workspace/apps/app/public
+      - ./apps/app/index.html:/workspace/apps/app/index.html:ro
+      - ./apps/app/vite.config.ts:/workspace/apps/app/vite.config.ts:ro
+      - ./packages/shared/src:/workspace/packages/shared/src
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:5173/']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
