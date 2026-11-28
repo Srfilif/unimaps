@@ -69,6 +69,25 @@ duplicate id or a geometry pointing at a missing place shows an error panel
 instead of a broken map. CI does not validate a dataset for you yet (roadmap
 item UNI-018).
 
+## Releasing
+
+Releases are automated with [release-please](https://github.com/googleapis/release-please).
+Every push to `main` runs `.github/workflows/release.yml`, which opens or updates
+a `chore(main): release X.Y.Z` pull request containing the new `CHANGELOG.md`
+entry and the version bump.
+
+Merge that PR to publish the `vX.Y.Z` tag and the GitHub Release. Do not tag by
+hand: no workflow pushes directly to the protected `main` branch.
+
+The bump follows the Conventional Commits since the previous tag:
+
+- `fix:` → patch
+- `feat:` → minor
+- `<type>!:` or a `BREAKING CHANGE:` footer → major
+
+`docs:`, `chore:`, `ci:` and `test:` changes appear in the changelog but do not
+trigger a version bump on their own.
+
 ## Reporting a vulnerability
 
 Do **not** open a public issue. Follow [SECURITY.md](SECURITY.md).
