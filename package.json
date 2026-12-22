@@ -10,7 +10,9 @@
     "pnpm": ">=10.0.0"
   },
   "scripts": {
-    "dev": "pnpm --filter @unimaps/app dev",
+    "dev": "pnpm -r --parallel --if-present run dev",
+    "dev:web": "pnpm --filter @unimaps/app dev",
+    "dev:api": "pnpm --filter @unimaps/api dev",
     "build": "pnpm -r --if-present build",
     "preview": "pnpm --filter @unimaps/app preview",
     "lint": "pnpm -r --if-present lint",

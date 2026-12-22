@@ -12,6 +12,12 @@ export default defineConfig({
       // Bind-mounted sources inside Docker Desktop need polling for HMR.
       usePolling: process.env.VITE_USE_POLLING === 'true',
     },
+    proxy: {
+      // `pnpm dev` runs the API alongside Vite; keep the browser same-origin.
+      '/api': {
+        target: process.env.API_PROXY_TARGET ?? 'http://127.0.0.1:5174',
+      },
+    },
   },
   preview: {
     host: true,

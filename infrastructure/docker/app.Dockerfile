@@ -31,6 +31,7 @@ WORKDIR /workspace
 FROM base AS deps
 COPY .npmrc package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY apps/app/package.json apps/app/package.json
+COPY apps/api/package.json apps/api/package.json
 COPY packages/shared/package.json packages/shared/package.json
 COPY packages/eslint-config/package.json packages/eslint-config/package.json
 COPY packages/typescript-config/package.json packages/typescript-config/package.json

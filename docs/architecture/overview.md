@@ -2,9 +2,14 @@
 
 ## Context
 
-UniMaps is a **client-only single-page application**. There is no application
-server, database or API in this repository: the browser loads a static bundle,
-fetches JSON/GeoJSON campus files over HTTP and renders them with Leaflet.
+UniMaps is a **client-only single-page application** in production. The browser
+loads a static bundle, fetches JSON/GeoJSON campus files over HTTP and renders
+them with Leaflet.
+
+There is no database or writable backend. The repository also contains
+`apps/api`, a **read-only auxiliary HTTP API** over the same campus files, used
+for local development (`pnpm dev`) and tooling. It is not part of the production
+container, so the deployed topology below remains entirely static.
 
 ```
 ┌──────────────┐        HTTPS         ┌─────────────────────────────┐
@@ -23,14 +28,15 @@ fetches JSON/GeoJSON campus files over HTTP and renders them with Leaflet.
 | Component         | Responsibility                                                          |
 | ----------------- | ----------------------------------------------------------------------- |
 | `apps/app`        | React SPA: map, search, favourites, routing UI, deep links              |
+| `apps/api`        | Read-only HTTP API over `/data` (development/tooling; not deployed)     |
 | `@unimaps/shared` | Framework-free domain logic: types, GeoJSON helpers, categories, search |
 | Static server     | nginx-unprivileged container (or any static host)                       |
 | Campus data       | Operator-provided JSON/GeoJSON under `/data/`                           |
 
-There is **no backend**, so features that would normally need one (real routing,
-accounts, analytics, live occupancy) are out of scope by construction. The
-existing "routing" is a straight line between two points with a distance-based
-walking estimate.
+There is **no writable backend**, so features that would normally need one (real
+routing, accounts, analytics, live occupancy) are out of scope by construction.
+The existing "routing" is a straight line between two points with a
+distance-based walking estimate. `apps/api` only re-exposes the static dataset.
 
 ## Request flow
 

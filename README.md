@@ -18,22 +18,24 @@ are preserved untouched as a backup and the prototype lives on under
 
 ## Stack
 
-| Layer   | Technology                                                     |
-| ------- | -------------------------------------------------------------- |
-| UI      | React 19, TypeScript (app shell + store), JS/JSX components    |
-| Build   | Vite 8, TypeScript 6                                           |
-| Map     | Leaflet 1.9 + markercluster + heat, CARTO Voyager raster tiles |
-| State   | Zustand 5 with `persist` (localStorage)                        |
-| Search  | Fuse.js over the campus places index                           |
-| Runtime | Static SPA served by unprivileged nginx in Docker              |
-| Tooling | pnpm 10 workspace, ESLint 9, Prettier 3, Vitest 4              |
+| Layer   | Technology                                                      |
+| ------- | --------------------------------------------------------------- |
+| UI      | React 19, TypeScript (app shell + store), JS/JSX components     |
+| Build   | Vite 8, TypeScript 6                                            |
+| Map     | Leaflet 1.9 + markercluster + heat, CARTO Voyager raster tiles  |
+| State   | Zustand 5 with `persist` (localStorage)                         |
+| Search  | Fuse.js over the campus places index                            |
+| Runtime | Static SPA served by unprivileged nginx in Docker               |
+| API     | `apps/api` — read-only Node HTTP server over the campus dataset |
+| Tooling | pnpm 10 workspace, ESLint 9, Prettier 3, Vitest 4               |
 
 ## Repository layout
 
 ```
 .
 ├── apps/
-│   └── app/                    # Student SPA (React + Vite + Leaflet)
+│   ├── app/                    # Student SPA (React + Vite + Leaflet)
+│   └── api/                    # Read-only campus data API (Node http)
 ├── packages/
 │   ├── shared/                 # @unimaps/shared — types, geo, categories, search
 │   ├── eslint-config/          # @unimaps/eslint-config — shared ESLint presets
@@ -57,7 +59,9 @@ Requirements: Node.js >= 20.19, pnpm 10 (see `.nvmrc` / `packageManager`).
 
 ```bash
 pnpm install
-pnpm dev          # http://localhost:5173
+pnpm dev          # web + API: http://localhost:5173 and http://127.0.0.1:5174
+pnpm dev:web      # only the Vite dev server (5173)
+pnpm dev:api      # only the campus data API (5174)
 ```
 
 Production build and local preview:
@@ -85,7 +89,8 @@ pnpm docker:prod  # nginx on http://localhost:8080
 Create `apps/app/public/data/campuses.json` and one directory per campus under
 `apps/app/public/data/campuses/<id>/` containing `geo.json` and `places.json`.
 The complete contract, including coordinate order and category keys, is in
-[`apps/app/public/data/README.md`](apps/app/public/data/README.md).
+[`apps/app/public/data/README.md`](apps/app/public/data/README.md). The API
+reads those same files and serves them under `/api`.
 
 ## Documentation
 

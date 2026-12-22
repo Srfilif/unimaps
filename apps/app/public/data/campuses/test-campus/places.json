@@ -1,0 +1,14 @@
+[
+  {
+    "id": "building-a",
+    "name": "Building A",
+    "type": "academic",
+    "floor": 1
+  },
+  {
+    "id": "building-b",
+    "name": "Building B",
+    "type": "residential",
+    "floor": 2
+  }
+]

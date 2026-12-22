@@ -23,11 +23,20 @@ The lockfile is committed; CI uses `--frozen-lockfile`.
 ## Run the app
 
 ```bash
-pnpm dev
+pnpm dev        # web + API
+pnpm dev:web    # only the Vite dev server
+pnpm dev:api    # only the campus data API
 ```
 
 - Vite dev server: <http://localhost:5173>
+- API: <http://127.0.0.1:5174> (proxied as `/api` from the Vite dev server)
 - HMR is enabled; the port is strict, so free 5173 first.
+
+The API is a read-only auxiliary service: it serves the same
+`apps/app/public/data` files the static build uses. See
+[`apps/api/README.md`](../../apps/api/README.md) for endpoints and environment
+variables. `API_PORT` / `API_HOST` / `UNIMAPS_DATA_DIR` configure it;
+`API_PROXY_TARGET` points the Vite proxy elsewhere.
 
 Without a dataset under `apps/app/public/data/` the map loads but stays empty
 and a transient "Error cargando sedes" toast appears. Provide data as described
@@ -48,7 +57,7 @@ pnpm format:check  # verify formatting (CI)
 pnpm lint          # ESLint across packages
 pnpm typecheck     # tsc --noEmit across packages
 pnpm test          # Vitest run
-pnpm verify        # lint + typecheck + test + build
+pnpm verify        # lint + typecheck + test + build + bundle budget
 ```
 
 ## Docker workflows

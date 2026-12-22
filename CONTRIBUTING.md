@@ -16,7 +16,7 @@
 ```bash
 corepack enable
 pnpm install
-pnpm dev          # http://localhost:5173 (empty map without a dataset)
+pnpm dev          # web (5173) + API (5174); empty map without a dataset
 ```
 
 Node >= 20.19 and pnpm 10.18.0 are pinned in `package.json` / `.nvmrc`.
